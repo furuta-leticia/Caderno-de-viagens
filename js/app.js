@@ -70,6 +70,17 @@ function sortByRecency(kind,list){
     return ka.localeCompare(kb);
   });
 }
+function isPastDay(iso){
+  return !!iso && iso < toIsoDate(new Date());
+}
+function sortDaysByRecency(days){
+  const today = toIsoDate(new Date());
+  return days.slice().sort((a,b)=>{
+    const ap=a<today, bp=b<today;
+    if(ap!==bp) return ap ? 1 : -1;
+    return a.localeCompare(b);
+  });
+}
 function mapLinkFor(kind,x){
   if(kind==='deslocamentos'){
     if(x.from||x.to) return mapsDir(x.fromAddress||x.from,x.to,connsOf(x).map(c=>c.city));
@@ -139,10 +150,10 @@ function render(){
   [...$('#tabs').children].forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
   const dayTabs=$('#dayTabs');
   if(activeTab==='roteiro'){
-    const days=getTravelDays();
+    const days=sortDaysByRecency(getTravelDays());
     if(!activeDay && days.length) activeDay=days[0];
     dayTabs.classList.add('show');
-    dayTabs.innerHTML=days.map(d=>`<button data-day="${d}" class="${activeDay===d?'active':''}">${esc(fmtDate(d))}</button>`).join('');
+    dayTabs.innerHTML=days.map(d=>`<button data-day="${d}" class="${activeDay===d?'active':''}${isPastDay(d)?' is-past':''}">${esc(fmtDate(d))}</button>`).join('');
     dayTabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;render();}));
   }else{
     dayTabs.classList.remove('show');

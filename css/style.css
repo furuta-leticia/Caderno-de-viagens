@@ -65,6 +65,8 @@ nav.day-tabs.show{display:flex}
 nav.day-tabs button{appearance:none;background:var(--card);border:1px solid var(--rule);border-radius:999px;
   padding:8px 12px;font-family:var(--sans);font-size:calc(12px * var(--font-scale));color:var(--ink-soft);cursor:pointer;flex-shrink:0}
 nav.day-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav.day-tabs button.is-past{opacity:.55}
+nav.day-tabs button.is-past.active{opacity:.85}
 
 /* ---------- Conteúdo ---------- */
 main{padding:8px var(--pad) 96px}
