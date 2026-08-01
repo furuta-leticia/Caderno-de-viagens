@@ -223,14 +223,19 @@ function durHM(start,end){
 }
 function travelDur(d){return durHM(d.departTime,d.arriveTime);}
 function renderDeslocamentos(){
-  const list=sortByRecency('deslocamentos', items('deslocamentos'));
+  const list=items('deslocamentos');
   if(!list.length) return emptyState(ICO.route,'Nenhum deslocamento ainda',
     'Voos, trens, ônibus ou ferries — registre partida, chegada, companhia e valor. Toque em +.');
   const cur=trip().currency;
-  // agrupado por data
+  // agrupado por data — dias já encerrados vão para o fim, mantendo a ordem cronológica em cada bloco
   const groups={};
   list.forEach(d=>{const k=d.departDate||'';(groups[k]=groups[k]||[]).push(d);});
-  return Object.keys(groups).sort((a,b)=>(a||'~').localeCompare(b||'~')).map(date=>{
+  Object.keys(groups).forEach(k=>groups[k].sort((a,b)=>(a.departTime||'00:00').localeCompare(b.departTime||'00:00')));
+  return Object.keys(groups).sort((a,b)=>{
+    const ap=isPastDay(a), bp=isPastDay(b);
+    if(ap!==bp) return ap ? 1 : -1;
+    return (a||'~').localeCompare(b||'~');
+  }).map(date=>{
     const head=`<div class="daylabel">${date?fmtDateFull(date):'Sem data marcada'}</div>`;
     const rows=groups[date].map(d=>{
       const dur=travelDur(d);
