@@ -803,9 +803,14 @@ async function exportBackup(){
   a.click();URL.revokeObjectURL(url);closeModal();toast('Backup salvo');
 }
 function importBackup(){
-  const inp=document.createElement('input');inp.type='file';inp.accept='application/json';
+  // iOS: accept='application/json' deixa o .json cinza no app Arquivos, e um
+  // <input> fora do DOM pode não disparar 'change' no Safari. Por isso aceitamos
+  // .json/.txt e anexamos o input à página enquanto o seletor está aberto.
+  const inp=document.createElement('input');inp.type='file';
+  inp.accept='.json,application/json,text/plain,.txt';
+  inp.style.display='none';document.body.appendChild(inp);
   inp.onchange=async()=>{
-    const f=inp.files[0];if(!f)return;
+    const f=inp.files[0];inp.remove();if(!f)return;
     try{
       const p=JSON.parse(await f.text());
       if(!p.state||!p.state.trips)throw new Error('formato');
